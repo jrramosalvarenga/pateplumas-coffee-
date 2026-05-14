@@ -29,6 +29,9 @@
             <i class="bi bi-printer me-1"></i>Imprimir Factura
         </a>
     @endif
+    <a href="{{ route('ordenes.kitchenTicket', $order) }}" target="_blank" class="btn btn-outline-warning">
+        <i class="bi bi-printer me-1"></i>Ticket Cocina
+    </a>
     <a href="{{ route('ordenes.index') }}" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left me-1"></i>Volver
     </a>

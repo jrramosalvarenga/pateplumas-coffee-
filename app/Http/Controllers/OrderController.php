@@ -88,7 +88,12 @@ class OrderController extends Controller
         });
 
         if ($request->expectsJson()) {
-            return response()->json(['success' => true, 'order' => $order->load('items'), 'redirect' => route('ordenes.show', $order)]);
+            return response()->json([
+                'success'    => true,
+                'order'      => $order->load('items'),
+                'redirect'   => route('ordenes.show', $order),
+                'ticket_url' => route('ordenes.kitchenTicket', $order),
+            ]);
         }
 
         return redirect()->route('ordenes.show', $order)->with('success', "Orden {$order->order_number} creada.");
@@ -114,7 +119,7 @@ class OrderController extends Controller
         }
         $ordene->update(['status' => 'cancelada']);
         if ($ordene->mesa_id) {
-            $ordene->mesa->update(['estado' => 'disponible']);
+            Mesa::find($ordene->mesa_id)?->update(['estado' => 'disponible']);
         }
         return back()->with('success', 'Orden cancelada.');
     }
@@ -159,6 +164,12 @@ class OrderController extends Controller
         ]);
         $item->order->recalculate();
         return response()->json(['success' => true, 'item' => $item->fresh(), 'order' => $item->order->fresh()]);
+    }
+
+    public function kitchenTicket(Order $ordene)
+    {
+        $ordene->load(['items.product', 'items.presentation', 'mesa']);
+        return view('orders.kitchen-ticket', ['order' => $ordene]);
     }
 
     public function edit(Order $ordene) { return redirect()->route('pos'); }

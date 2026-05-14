@@ -57,7 +57,7 @@ class Order extends Model
 
     public function recalculate(): void
     {
-        $subtotal = $this->items->sum('subtotal');
+        $subtotal = $this->items()->sum('subtotal');
         $tax      = round($subtotal * 0.12, 2);
         $this->update([
             'subtotal'   => $subtotal,

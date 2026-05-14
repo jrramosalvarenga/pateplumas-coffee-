@@ -37,8 +37,11 @@
 <body>
 
 <div class="center">
-    <div class="logo">PATEPLUMA'S COFFEE</div>
-    <div class="tagline">Hecho con amor</div>
+    <img src="{{ asset('images/logo.jpg') }}"
+         style="width:30mm;height:30mm;object-fit:cover;border-radius:50%;display:block;margin:0 auto 4px;filter:grayscale(100%) contrast(1.1);">
+    <div style="font-size:10px">San Francisco de la Paz, Olancho.</div>
+    <div style="font-size:10px">Bo. Guacaste, media cuadra al norte</div>
+    <div style="font-size:10px">del Depósito Coca Cola</div>
     <div style="margin-top:2px;font-size:10px">Tel: 9224-4801</div>
 </div>
 

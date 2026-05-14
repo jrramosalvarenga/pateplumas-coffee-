@@ -40,6 +40,15 @@
                         <i class="bi bi-receipt me-1"></i>{{ $mesa->activeOrder->order_number }}
                     </a>
                 </div>
+                @elseif($mesa->estado === 'ocupada')
+                <div class="mt-2">
+                    <form action="{{ route('mesas.release', $mesa) }}" method="POST">
+                        @csrf
+                        <button class="btn btn-sm btn-warning w-100" onclick="return confirm('¿Liberar mesa {{ $mesa->numero }}?')">
+                            <i class="bi bi-unlock me-1"></i>Liberar Mesa
+                        </button>
+                    </form>
+                </div>
                 @endif
             </div>
             <div class="card-footer bg-transparent d-flex gap-1 justify-content-center py-2">

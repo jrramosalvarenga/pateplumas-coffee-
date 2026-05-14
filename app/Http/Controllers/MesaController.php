@@ -56,6 +56,12 @@ class MesaController extends Controller
 
     public function show(Mesa $mesa) { return redirect()->route('mesas.index'); }
 
+    public function release(Mesa $mesa)
+    {
+        $mesa->update(['estado' => 'disponible']);
+        return back()->with('success', "Mesa {$mesa->numero} liberada correctamente.");
+    }
+
     public function apiIndex()
     {
         return response()->json(Mesa::where('active', true)->orderBy('numero')->get());

@@ -62,6 +62,18 @@
 </div>
 @endunless
 
+@php $mesasDisponibles = $mesas->filter(fn($m) => $m->isAvailable())->count(); @endphp
+@if($mesasDisponibles === 0 && $mesas->count() > 0)
+<div class="alert alert-warning d-flex align-items-center gap-2 mx-3 mt-2 mb-0 py-2">
+    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+    <div>
+        <strong>Todas las mesas están ocupadas.</strong>
+        Podés crear una orden <strong>Para Llevar</strong>, o
+        <a href="{{ route('ordenes.index') }}" class="alert-link">facturar una orden pendiente</a> para liberar mesa.
+    </div>
+</div>
+@endif
+
 <div class="pos-layout" id="posLayout">
     {{-- LEFT: Products --}}
     <div class="pos-products">
@@ -214,6 +226,24 @@ let cart = [];
 let currentProduct = null;
 let currentPresentation = null;
 let modalQty = 1;
+let productModal = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    productModal = new bootstrap.Modal(document.getElementById('productModal'), { backdrop: true, keyboard: true });
+    document.getElementById('productModal').addEventListener('hidden.bs.modal', function() {
+        currentProduct = null;
+    });
+
+    // Si no hay mesas disponibles, cambiar a "Para Llevar" automáticamente
+    const mesaOptions = document.querySelectorAll('#mesaSelect option:not([value=""])');
+    const availableMesas = [...mesaOptions].filter(o => !o.disabled);
+    if (availableMesas.length === 0) {
+        document.getElementById('typeLlevar').checked = true;
+        document.getElementById('typeMesa').checked = false;
+        const mesaSection = document.getElementById('mesaSection');
+        if (mesaSection) mesaSection.style.display = 'none';
+    }
+});
 
 // ── Category filter ─────────────────────────────────────
 document.querySelectorAll('.cat-tab').forEach(tab => {
@@ -283,7 +313,7 @@ function openProductModal(product) {
     }
 
     updateModalTotal();
-    new bootstrap.Modal(document.getElementById('productModal')).show();
+    productModal.show();
 }
 
 function changeModalQty(delta) {
@@ -307,19 +337,21 @@ document.getElementById('btnAddToCart').addEventListener('click', function() {
     if (!currentPresentation && currentProduct.presentations && currentProduct.presentations.length > 0) {
         showToast('Selecciona una presentación', 'warning'); return;
     }
-    cart.push({
-        product_id:      currentProduct.id,
-        product_name:    currentProduct.name,
-        image_url:       currentProduct.image_url,
-        presentation_id: currentPresentation?.id ?? null,
+    const itemToAdd = {
+        product_id:        currentProduct.id,
+        product_name:      currentProduct.name,
+        image_url:         currentProduct.image_url,
+        presentation_id:   currentPresentation?.id ?? null,
         presentation_name: currentPresentation?.name ?? null,
-        quantity:        modalQty,
-        unit_price:      price,
-        notes:           document.getElementById('modalItemNotes').value,
-    });
-    bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+        quantity:          modalQty,
+        unit_price:        price,
+        notes:             document.getElementById('modalItemNotes').value,
+    };
+    const productName = currentProduct.name;
+    cart.push(itemToAdd);
+    productModal.hide();
     renderCart();
-    showToast(`${currentProduct.name} agregado al pedido`);
+    showToast(`${productName} agregado al pedido`);
 });
 
 // ── Cart rendering ───────────────────────────────────────
@@ -434,8 +466,9 @@ document.getElementById('btnCreateOrder').addEventListener('click', async functi
         if (data.success) {
             cart = [];
             renderCart();
-            showToast('Orden creada y enviada a cocina', 'success');
-            setTimeout(() => window.location.href = data.redirect, 1200);
+            showToast('Orden creada — imprimiendo ticket de cocina...', 'success');
+            window.open(data.ticket_url, '_blank');
+            setTimeout(() => window.location.href = data.redirect, 1000);
         } else {
             showToast(data.message || 'Error al crear la orden', 'error');
         }

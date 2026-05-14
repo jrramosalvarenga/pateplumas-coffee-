@@ -5,6 +5,7 @@ use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\MesaController;
@@ -38,6 +39,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('ordenes', OrderController::class);
     Route::post('/ordenes/{ordene}/enviar-cocina', [OrderController::class, 'sendToKitchen'])->name('ordenes.sendToKitchen');
     Route::post('/ordenes/{ordene}/cancelar', [OrderController::class, 'cancel'])->name('ordenes.cancel');
+    Route::get('/ordenes/{ordene}/ticket-cocina', [OrderController::class, 'kitchenTicket'])->name('ordenes.kitchenTicket');
 
     // Facturación
     Route::get('/facturas/{factura}', [InvoiceController::class, 'show'])->name('facturas.show');
@@ -56,6 +58,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('presentaciones', PresentationController::class);
 
     // Mesas
+    Route::post('/mesas/{mesa}/liberar', [MesaController::class, 'release'])->name('mesas.release');
     Route::resource('mesas', MesaController::class);
 
     // Clientes
@@ -67,6 +70,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/reportes/ventas', [ReportController::class, 'sales'])->name('reportes.sales');
     Route::get('/reportes/productos', [ReportController::class, 'products'])->name('reportes.products');
     Route::get('/reportes/exportar', [ReportController::class, 'export'])->name('reportes.export');
+
+    // Gastos
+    Route::get('/gastos/estado-cuenta', [ExpenseController::class, 'statement'])->name('gastos.statement');
+    Route::resource('gastos', ExpenseController::class);
 
     // Seguridad / Usuarios
     Route::resource('usuarios', UserController::class);

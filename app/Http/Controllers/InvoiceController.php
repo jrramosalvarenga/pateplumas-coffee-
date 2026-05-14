@@ -38,7 +38,7 @@ class InvoiceController extends Controller
 
         $orden->update(['status' => 'facturada']);
         if ($orden->mesa_id) {
-            $orden->mesa->update(['estado' => 'disponible']);
+            \App\Models\Mesa::find($orden->mesa_id)?->update(['estado' => 'disponible']);
         }
 
         return redirect()->route('facturas.print', $invoice)

@@ -17,6 +17,7 @@ class KitchenController extends Controller
     {
         $orders = Order::with(['items.product', 'items.presentation', 'mesa'])
             ->whereIn('status', ['en_cocina', 'lista'])
+            ->orderByRaw("CASE WHEN status = 'en_cocina' THEN 0 ELSE 1 END")
             ->orderBy('updated_at')
             ->get()
             ->map(fn($o) => [

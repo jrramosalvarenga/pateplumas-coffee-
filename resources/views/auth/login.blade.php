@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión — Patepluma's Coffee</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -90,7 +92,7 @@
 <div class="login-container">
     <div class="login-card">
         <div class="login-header">
-            <img src="{{ asset('images/logo.png') }}" alt="Patepluma's Coffee"
+            <img src="{{ asset('images/logo.jpg') }}" alt="Patepluma's Coffee"
                  onerror="this.src='https://placehold.co/120x120/2C1810/F5DEB3?text=PC'">
             <div class="brand-name">Patepluma's Coffee</div>
             <div class="tagline">Hecho con amor</div>
